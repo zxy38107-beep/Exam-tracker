@@ -1,6 +1,6 @@
 // Transcribe long audio/video (> 30 s) with Sarvam's batch speech-to-text API.
 // Usage: node --env-file=.env transcribe-long.js <file> [language_code]
-// Prints the transcript and saves it as <file name>.txt in the current folder.
+// Prints the transcript and saves it as transcripts/<file name>.txt.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -34,7 +34,8 @@ async function main() {
   await job.downloadOutputs(outDir);
   for (const name of fs.readdirSync(outDir)) {
     const result = JSON.parse(fs.readFileSync(path.join(outDir, name), "utf8"));
-    const txtPath = `${path.parse(file).name}.txt`;
+    fs.mkdirSync("transcripts", { recursive: true });
+    const txtPath = path.join("transcripts", `${path.parse(file).name}.txt`);
     fs.writeFileSync(txtPath, result.transcript ?? "");
     console.log("Language:", result.language_code);
     console.log("Saved:", txtPath);
